@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy 6 months chellam</title>
+<meta name="claude:search" content="An animated bouquet of purple tiger lilies and roses that assembles from points of light under a night sky, with maths formulas typing below. Drag to spin it and pinch to zoom. An anniversary greeting.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#070a1f}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#sky,#f{pointer-events:none}
+#f{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));height:6.6em;overflow:hidden;margin:0;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#cfc4f5;white-space:pre-wrap;text-shadow:0 1px 4px #000}
+button{position:fixed;right:12px;bottom:calc(132px + env(safe-area-inset-bottom,0px));background:#1b1740cc;color:#e8defc;border:1px solid #8d79d6;border-radius:20px;padding:8px 14px;font:13px Georgia,serif}
+h1{position:absolute;left:-999px}
+</style>
+</head>
+<body>
+<h1>Happy 6 Months Chellam</h1>
+<canvas id="sky"></canvas>
+<canvas id="c" aria-label="Purple tiger lily bouquet. Drag to spin."></canvas>
+<pre id="f" aria-hidden="true"></pre>
+<button id="look" style="right:auto;left:12px">Just our sky</button>
+<button id="again">Bloom again</button>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),sk=$('sky'),sg=sk.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=Math.random,TAU=Math.PI*2,GOLD=2.39996;
+const mix=(a,b,t)=>{t=Math.max(0,Math.min(1,t));return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+const P=[];
+function add(p,n,c,t){P.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],t+R()*.7,(R()-.5)*7,(R()-.5)*7,(R()-.5)*7)}
+const norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function frame(d){const n=norm(d),u=norm(cross(Math.abs(n[1])>.9?[1,0,0]:[0,1,0],n)),w=cross(n,u);
+  return(o,x,y,z)=>[0,1,2].map(i=>o[i]+u[i]*x+w[i]*y+n[i]*z)}
+function surface(fn,nu,nv,col,t){
+  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
+    const s=i/nu,v=j/nv*2-1,a=fn(s,v),b=fn(s+.01,v),c=fn(s,v+.02);
+    add(a,norm(cross(b.map((q,k)=>q-a[k]),c.map((q,k)=>q-a[k]))),col(s,v),t+s*.8)}}
+
+function lily(o,d,size,t){
+  const F=frame(d),turn=R()*TAU,spots=[];
+  for(let i=0;i<34;i++)spots.push([.14+R()*.55,(R()-.5)*1.3,.012+R()*.022]);
+  for(let k=0;k<6;k++){
+    const a=turn+k*TAU/6,ca=Math.cos(a),sa=Math.sin(a),W=(k%2?.15:.21)*size,low=k%2?0:.025;
+    surface((s,v)=>{
+      const q=Math.max(0,Math.min(1,s)),w=W*Math.pow(Math.sin(Math.PI*Math.pow(q,.75)),.9)+.008,
+        r=size*.95*s,x=v*w,
+        h=size*(.8*s-.68*s*s*s)+Math.abs(v)*w*.4+low+.008*Math.sin(s*30)*Math.abs(v);
+      return F(o,ca*r-sa*x,sa*r+ca*x,h)},44,22,(s,v)=>{
+        let c=mix([150,70,205],[236,214,255],Math.pow(Math.abs(v),3));
+        c=mix([108,36,165],c,Math.abs(v)*1.6+s*.3);
+        c=mix(c,[240,228,255],(s-.82)*4);
+        c=mix([246,240,255],c,(s-.05)*5);
+        if(Math.abs(v)<.07&&s<.8)c=[222,196,250];
+        for(const p of spots)if(Math.hypot(s-p[0],(v-p[1])*.35)<p[2])c=[52,8,78];
+        return c},t)}
+  for(let k=0;k<7;k++){
+    const a=turn+k*TAU/7,spread=k<6?.3:.03,len=(k<6?.58:.72)*size;
+    for(let i=0;i<=40;i++){const s=i/40,r=spread*size*s*s;
+      add(F(o,Math.cos(a)*r,Math.sin(a)*r,.05+len*s),d,[228,214,250],t+1)}
+    for(let i=0;i<60;i++){const r=spread*size,x=(R()-.5)*.09*size,y=(R()-.5)*.035*size;
+      add(F(o,Math.cos(a)*r-Math.sin(a)*x,Math.sin(a)*r+Math.cos(a)*x,.05+len+y),d,k<6?[96,34,140]:[255,255,255],t+1.3)}}}
+
+function rose(o,d,size,hue,t){
+  const F=frame(d);
+  for(let k=0;k<15;k++){
+    const q=k/14,a0=k*GOLD,reach=size*(.35+.65*q),lean=(5+70*q*q)*Math.PI/180;
+    surface((s,v)=>{
+      const a=a0+v*(1.3-.4*q),r=.015+reach*s*Math.sin(lean)+.03*q*s*s,
+        h=reach*s*(1-.2*v*v*s*s)*Math.cos(lean)+.05*(1-q);
+      return F(o,r*Math.cos(a),r*Math.sin(a),h)},11,13,s=>mix(hue[0],hue[1],s*s+q*.2),t)}}
+
+function leaf(o,d,len,t){
+  const F=frame(d),a=R()*TAU;
+  surface((s,v)=>{const x=len*s,y=v*.15*len*Math.sin(Math.PI*Math.min(1,Math.max(0,s)));
+    return F(o,Math.cos(a)*x-Math.sin(a)*y,Math.sin(a)*x+Math.cos(a)*y,Math.abs(v)*.04-.12*s*s)},34,12,
+    (s,v)=>Math.abs(v)<.1?[180,150,225]:mix([52,24,92],[112,68,165],s),t)}
+
+function rise(from){for(let i=from;i<P.length;i+=13){P[i+9]=Math.max(0,P[i+1]+2.15)*.62;P[i+10]=0;P[i+11]=-.25;P[i+12]=0}}
+function bloom(from,o,t){for(let i=from;i<P.length;i+=13){P[i+9]=t+Math.hypot(P[i]-o[0],P[i+1]-o[1],P[i+2]-o[2]);for(let k=0;k<3;k++)P[i+10+k]=o[k]-P[i+k]}}
+function build(){
+  P.length=0;
+  const C=[0,.2,0];
+  const dir=(i,n,max)=>{const th=Math.acos(1-(1-Math.cos(max))*(i+.5)/n),a=i*GOLD;
+    return[Math.sin(th)*Math.cos(a),Math.cos(th),Math.sin(th)*Math.sin(a)]};
+  const at=(d,r)=>[C[0]+d[0]*r,C[1]+d[1]*r*.9,C[2]+d[2]*r];
+  // paper wrap, ruffled rim and skirt
+  const paper=(s,u,lo,hi,r0,r1,l,t,nu,nv)=>surface((s,v)=>{
+    const a=v*Math.PI+l*.5,c=Math.pow(Math.abs(Math.sin(a*4+l)),.7),
+      y=lo+(hi-lo)*s+s*s*s*.22*c,r=(r0+(r1-r0)*s)*(1+.04*Math.sin(a*22)*s);
+    return[r*Math.cos(a),y,r*Math.sin(a)]},nu,nv,(s,v)=>{
+      let c=mix([112,82,170],[196,170,238],s*.8+.15*Math.sin(v*70));
+      return s>.96?[240,228,255]:c},t);
+  paper(0,0,-1.55,.22,.17,1.08,0,0,90,330);
+  paper(0,0,-1.55,.05,.19,1.12,1,.6,80,300);
+  paper(0,0,-1.55,-2.15,.17,.52,0,.3,34,200);
+  rise(0);
+  for(let i=0;i<34;i++){const d=dir(i,34,1.55),o=at(d,.55),n=P.length;leaf(o,d,.55+R()*.15,0);bloom(n,o,1.4+i/34*1.5)}
+  for(let i=0;i<3500;i++){const d=dir(i,3500,1.5),n=P.length;add(at(d,.66+R()*.08),d,[48,22+R()*20,82],0);bloom(n,C,1+i/3500)}
+  const hues=[[[92,40,130],[190,140,225]],[[190,175,215],[255,252,255]],[[140,80,150],[232,190,232]]];
+  for(let i=0;i<22;i++){const d=dir(i,22,1.4),o=at(d,.82),n=P.length;rose(o,d,.25,hues[i%3],0);bloom(n,o,1.5+i/22*2)}
+  for(let i=0;i<11;i++){const d=dir(i,11,1.25),o=at(d,1.02),n=P.length;lily(o,norm([d[0],d[1]+.1,d[2]+.08]),.47,0);bloom(n,o,1.6+i/11*2)}
+  // ribbon: band, two loops, two tails
+  const silk=[236,226,255],tie=P.length;
+  for(let i=0;i<9000;i++){const a=R()*TAU,y=-1.55+(R()-.5)*.14;add([.2*Math.cos(a),y,.2*Math.sin(a)],[Math.cos(a),0,Math.sin(a)],silk,1.5)}
+  for(const m of[-1,1]){
+    surface((s,v)=>{const a=s*TAU;return[m*.24*(1-Math.cos(a)),-1.55+.13*Math.sin(a)+v*.07*Math.sin(a/2),.23]},90,10,()=>silk,2)
+    surface((s,v)=>[m*(.05+.3*s)+v*.07,-1.57-.55*s,.23+.3*s],60,12,s=>mix(silk,[180,160,230],s),2.3)}
+  rise(tie);
+}
+
+// view
+let W,H,img,buf,zb,S,cy,yaw=0,pitch=.42,vy=0,zoom=1,start=performance.now();
+let stars=[];
+function size(){
+  const k=Math.max(1,innerHeight/760,innerWidth/1400);
+  W=cv.width=Math.round(innerWidth/k);H=cv.height=Math.round(innerHeight/k);
+  img=g.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W*H);
+  const top=H*.28,bot=H-150;S=Math.min(W/2.75,(bot-top)/3.75);cy=(top+bot)/2;
+  sk.width=W;sk.height=H;
+  stars=Array.from({length:Math.round(W*H/550)},()=>[R()*W|0,R()*H|0,R()*TAU,R()<.06?2:1]);
+  ground();
+  title();
+}
+let T=[];
+function title(){
+  const o=document.createElement('canvas'),x=o.getContext('2d');o.width=W;o.height=Math.round(H*.2);
+  const fs=Math.min(W*.155,o.height*.42,76);
+  x.font=`${fs}px 'Great Vibes','Snell Roundhand',cursive`;x.textAlign='center';x.fillStyle='#fff';
+  x.fillText('Happy 6 Months',W/2,o.height*.45);x.fillText('Chellam',W/2,o.height*.45+fs*1.05);
+  const d=x.getImageData(0,0,W,o.height).data;T=[];
+  for(let j=0;j<o.height;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>80)T.push([i,j,R()*W,R()*H,R()*.6]);
+}
+// real sky over Warwick (52.38 N, 1.56 W), 18 June 2026 into the 19th, 1am BST
+const LAT=52.38*Math.PI/180,LST=17.63;let TOP=170;
+function proj(ra,dec){
+  const h=(LST-ra)*Math.PI/12,d=dec*Math.PI/180,
+    alt=Math.asin(Math.sin(LAT)*Math.sin(d)+Math.cos(LAT)*Math.cos(d)*Math.cos(h)),
+    az=Math.atan2(-Math.cos(d)*Math.sin(h),Math.sin(d)*Math.cos(LAT)-Math.cos(d)*Math.cos(h)*Math.sin(LAT)),
+    r=(1-alt/(Math.PI/2))*W*.85,t=TOP*Math.PI/180-az;
+  return[W/2+r*Math.sin(t),H/2-r*Math.cos(t),alt]}
+const SKY=[
+ ['Great Bear',[[11.06,61.75],[9.52,63.06],[8.5,60.72],[9.85,59.04],[11.03,56.38],[9.55,51.68],[8.99,48.04],[9.06,47.16],[11.9,53.69],[11.77,47.78],[11.16,44.5],[10.37,41.5],[10.28,42.91],[11.31,33.09],[11.3,31.53]],[[0,1,2,3,4],[3,5,6],[5,7],[8,9,10,11],[10,12],[9,13,14]]],
+ ['Big Dipper',[[11.06,61.75],[11.03,56.38],[11.9,53.69],[12.26,57.03],[12.9,55.96],[13.4,54.93],[13.79,49.31]],[[0,1,2,3,0],[3,4,5,6]]],
+ ['Little Dipper',[[2.53,89.26],[17.54,86.59],[16.77,82.04],[15.73,77.79],[16.29,75.76],[15.35,71.83],[14.85,74.16]],[[0,1,2,3,4,5,6,3]]],
+ ['Cassiopeia',[[.15,59.15],[.68,56.54],[.95,60.72],[1.43,60.24],[1.91,63.67]],[[0,1,2,3,4]]],
+ ['Cygnus',[[20.69,45.28],[20.37,40.26],[19.51,27.96],[19.75,45.13],[20.77,33.97]],[[0,1,2],[3,1,4]]],
+ ['Lyra',[[18.62,38.78],[18.75,37.6],[18.83,33.36],[18.98,32.69],[18.91,36.9]],[[0,1,2,3,4,1]]],
+ ['Boötes',[[14.26,19.18],[14.75,27.07],[15.26,33.31],[15.03,40.39],[14.53,38.31],[14.53,30.37]],[[0,1,2,3,4,5,0]]],
+ ['Leo',[[10.14,11.97],[10.12,16.76],[10.33,19.84],[10.28,23.42],[9.88,26],[9.76,23.77],[11.24,20.52],[11.82,14.57],[11.24,15.43]],[[0,1,2,3,4,5],[2,6,7,8,0]]],
+ ['',[[19.85,8.87],[13.42,-11.16],[16.49,-26.43],[5.28,46],[7.76,28.03],[7.58,31.89]],[]]];
+// what you see lying back: Milky Way, treetops leaning in overhead, grass around you
+const fg=document.createElement('canvas');
+function ground(){
+  fg.width=W;fg.height=H;const x=fg.getContext('2d');
+  const MW=[[1,62],[22.5,58],[20.7,45],[19.8,25],[19,5],[18.2,-15],[17.8,-28]].map(q=>proj(...q));
+  for(let i=0;i<2400;i++){const u=R()*(MW.length-1),k=u|0,f=u-k,o=(R()+R()+R()-1.5)*W*.16,
+      px=MW[k][0]+(MW[k+1][0]-MW[k][0])*f+o,py=MW[k][1]+(MW[k+1][1]-MW[k][1])*f+o*.5;
+    x.fillStyle=`rgba(200,185,255,${R()*.55})`;x.fillRect(px,py,1,1);
+    if(i%50==0){const r=W*.12,m=x.createRadialGradient(px,py,0,px,py,r);m.addColorStop(0,'rgba(150,120,230,.06)');m.addColorStop(1,'transparent');x.fillStyle=m;x.fillRect(px-r,py-r,r*2,r*2)}}
+  x.fillStyle='#03020a';
+  // pines: [base x, base y, height], each pointing towards the sky above you
+  for(const[bx,by,h]of[[-.04,1.02,.46],[.1,1.08,.3],[1.05,1,.5],[.9,1.09,.28],[-.08,.66,.2],[1.09,.55,.2]]){
+    const X=W*bx,Y=H*by,L=H*h;x.save();x.translate(X,Y);x.rotate(Math.atan2(W/2-X,Y-H*.3)*.7);
+    x.beginPath();x.moveTo(0,-L);
+    for(const m of[1,-1])for(let k=1;k<=11;k++){const i=m>0?k:12-k,w=L*.17*i/11;
+      x.lineTo(m*w,-L+L*i/11);x.lineTo(m*w*.4,-L+L*i/11-L*.025)}
+    x.fill();x.restore()}
+  // grass blades close to your face
+  x.fillRect(0,H-6,W,6);
+  for(let i=0;i<W*1.3;i++){const px=R()*W,edge=Math.abs(px/W-.5)*2,h=8+R()*(22+75*edge*edge),b=(R()-.5)*h*.8;
+    x.beginPath();x.moveTo(px-2,H);x.quadraticCurveTo(px,H-h*.7,px+b,H-h);x.quadraticCurveTo(px+2,H-h*.6,px+3,H);x.fill()}
+}
+const rnd=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};
+function movers(t){
+  const spot=(x,y,r,c)=>{sg.fillStyle=c;sg.beginPath();sg.arc(x,y,r,0,TAU);sg.fill()};
+  // shooting stars: each starts somewhere new every time
+  for(const[every,off]of[[4.3,0],[6.7,2],[11,5]]){
+    const n=Math.floor((t+off)/every),u=((t+off)%every)/.9;if(u>=1)continue;
+    const d=rnd(n+every)<.5?-1:1,x=W*(.15+.7*rnd(n*3+every))+d*u*W*.4,y=H*(.04+.4*rnd(n*7+every))+u*H*.12,
+      tx=x-d*W*.13,ty=y-H*.04,l=sg.createLinearGradient(tx,ty,x,y);
+    l.addColorStop(0,'transparent');l.addColorStop(1,`rgba(255,255,255,${1-u*u})`);
+    sg.strokeStyle=l;sg.lineWidth=1.6;sg.beginPath();sg.moveTo(tx,ty);sg.lineTo(x,y);sg.stroke()}
+  // satellites: faint, steady, slow
+  const a=(t%34)/34,b=((t+19)%47)/47;
+  spot(W*a,H*(.5-.35*a),1,'#d9d4f0');
+  spot(W*(.75-.4*b),H*b,.9,'#bdb6dd');
+  // a distant plane with red and green wing lights and a white flash
+  const p=((t+3)%40)/26;
+  if(p<1){const x=W*(1.05-1.1*p),y=H*(.11+.07*p);
+    spot(x,y-3,1.3,'#ff3b4e');spot(x,y+3,1.3,'#35ff7a');spot(x,y,.8,'#8d88a8');
+    if(t%1.2<.1)spot(x+4,y,1.8,'#fff')}
+}
+function sky(t){
+  const gr=sg.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#050718');gr.addColorStop(.6,'#121345');gr.addColorStop(1,'#2a1a55');
+  sg.fillStyle=gr;sg.fillRect(0,0,W,H);
+  for(const s of stars){sg.fillStyle=`rgba(235,230,255,${.45+.45*Math.sin(t*1.3+s[2])})`;sg.fillRect(s[0],s[1],s[3],s[3])}
+  sg.font='italic 11px Georgia,serif';sg.textAlign='center';sg.lineWidth=1;
+  for(const[name,pt,ln]of SKY){
+    const q=pt.map(p=>proj(...p));
+    sg.strokeStyle=name.includes('Dipper')?'rgba(215,200,255,.8)':'rgba(190,175,255,.35)';
+    for(const l of ln){sg.beginPath();l.forEach((k,i)=>sg[i?'lineTo':'moveTo'](q[k][0],q[k][1]));sg.stroke()}
+    sg.fillStyle='#fff';
+    q.forEach((p,i)=>{if(p[2]<0)return;sg.beginPath();sg.arc(p[0],p[1],1.8+.5*Math.sin(t*2+i),0,TAU);sg.fill()});
+    if(name){sg.fillStyle='#cfc4f5';sg.fillText(name,Math.min(W-34,Math.max(34,q.reduce((v,p)=>v+p[0],0)/q.length)),Math.max(...q.map(p=>p[1]))+14)}}
+  movers(t);
+  sg.drawImage(fg,0,0);
+  // thin young Moon, low in the west-north-west (kept just on screen)
+  const mp=proj(8.8,16),m=proj(8.8,16)[2]>0?Math.min(W,H)*.028:0,mx=Math.min(W-m-6,Math.max(m+6,mp[0])),my=Math.min(H*.8,mp[1]);
+  sg.fillStyle='#f4efff';sg.beginPath();sg.arc(mx,my,m,-Math.PI/2,Math.PI/2);
+  sg.ellipse(mx,my,m*.6,m,0,Math.PI/2,-Math.PI/2,true);sg.fill();
+}
+function dot(x,y,z,c,s){
+  x|=0;y|=0;
+  for(let j=0;j<s;j++)for(let i=0;i<s;i++){const X=x+i,Y=y+j;
+    if(X<0||Y<0||X>=W||Y>=H)continue;const k=Y*W+X;if(z>zb[k]){zb[k]=z;buf[k]=c}}
+}
+const rgb=(r,g,b)=>(255<<24|b<<16|g<<8|r)>>>0;
+
+const lines=[
+ 'paper(v): r = r₀ + (r₁ − r₀)·s,  θ = πv\nrim: y = y(s) + 0.22·s³·|sin 4θ|⁰·⁷',
+ 'golden angle: φₖ = k · 2.39996 rad\ncos θₖ = 1 − (1 − cos θₘₐₓ)(k + ½)/n',
+ 'rose petal: r = R·s·sin λ(q)\nh = R·s·(1 − 0.2v²s²)·cos λ(q)\nλ(q) = 5° + 70°·q²',
+ 'tiger lily tepal, k = 1…6, α = kπ/3\nw(s) = W · sin⁰·⁹(π s⁰·⁷⁵)\nh(s,v) = L(0.8s − 0.68s³) + 0.4|v|w',
+ 'spin: [x′ z′] = [x cos ψ + z sin ψ,  z cos ψ − x sin ψ]\nperspective: f = D / (D − z)',
+ 'you + me = ∞\nlim (t → ∞)  love(t) = ∞  💜'];
+const all=lines.join('\n\n');
+
+const pts=new Map();let pinch=0,lx,ly;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);lx=e.clientX;ly=e.clientY;vy=0;pinch=0};
+cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size>1){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    if(pinch)zoom=Math.max(.6,Math.min(2.6,zoom*d/pinch));pinch=d;return}
+  vy=(e.clientX-lx)*.01;yaw+=vy;pitch=Math.max(-.2,Math.min(1.35,pitch+(e.clientY-ly)*.007));lx=e.clientX;ly=e.clientY};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;const r=[...pts.values()][0];if(r){lx=r[0];ly=r[1]}};
+cv.onwheel=e=>{zoom=Math.max(.6,Math.min(2.6,zoom*(e.deltaY<0?1.08:.92)))};
+$('look').onclick=()=>{const hide=cv.style.opacity!=='0';cv.style.opacity=hide?0:1;$('f').style.opacity=hide?0:1;$('look').textContent=hide?'Show flowers':'Just our sky'};
+$('again').onclick=()=>{start=performance.now();zoom=1;pitch=.42};
+
+function draw(now){
+  const t=still?99:(now-start)/1000;
+  sky(now/1000);buf.fill(0);zb.fill(-1e9);
+  if(!pts.size){yaw+=vy+(still?0:.005);vy*=.94}
+  const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch),Z=S*zoom;
+  for(let i=0;i<P.length;i+=13){
+    let q=(t-P[i+9])/.8;if(q<=0)continue;
+    let x=P[i],y=P[i+1]+.3,z=P[i+2],light=1;
+    if(q<1){const e=(1-q)**3;x+=P[i+10]*e;y+=P[i+11]*e;z+=P[i+12]*e;light=1.5}
+    const X=x*a+z*b,z1=z*a-x*b,Y=y*c-z1*d,z2=y*d+z1*c,f=6/(6-z2);
+    const nx=P[i+3],ny=P[i+4],nz=P[i+5],n1=nz*a-nx*b,
+      L=Math.abs((nx*a+nz*b)*-.4+(ny*c-n1*d)*.55+(ny*d+n1*c)*.73);
+    const m=light*(.5+.58*L)*(.86+.14*Math.max(-1,Math.min(1,z2)));
+    dot(W/2+X*f*Z,cy-Y*f*Z,z2,rgb(Math.min(255,P[i+6]*m),Math.min(255,P[i+7]*m),Math.min(255,P[i+8]*m)),zoom>1.5?3:2);
+  }
+  // title assembles from scattered points
+  for(const p of T){const q=Math.min(1,Math.max(0,(t-p[4])/1.2)),e=(1-q)**3,k=p[0]/W;
+    if(q>0)dot(p[0]+(p[2]-p[0])*e,p[1]+H*.07+(p[3]-p[1])*e,99,rgb(255-60*k|0,200-20*k|0,255),1)}
+  // butterfly
+  const o=now/1000,bx=W/2+Math.cos(o*.6)*S*1.35,by=cy-S*.9+Math.sin(o*1.3)*S*.4,fl=.35+.65*Math.abs(Math.sin(o*9));
+  if(t>4)for(let u=0;u<TAU;u+=.09)for(let r=0;r<1;r+=.09){
+    const w=r*S*.17*Math.abs(Math.sin(2*u))**.3*(Math.sin(u)>0?1:.7),px=Math.cos(u)*w*fl;
+    dot(bx+px,by-Math.sin(u)*w,100,r>.8?rgb(70,30,120):rgb(170+80*r|0,140+90*r|0,255),2)}
+  g.putImageData(img,0,0);
+  const n=still?all.length:Math.floor(t*90);
+  $('f').textContent=all.slice(0,n).split('\n').slice(-4).join('\n')+'▌';
+  requestAnimationFrame(draw);
+}
+onresize=size;size();document.fonts.load("40px 'Great Vibes'").then(title);build();requestAnimationFrame(draw);
+</script>
+</body>
+</html>
